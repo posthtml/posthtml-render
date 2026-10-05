@@ -580,6 +580,27 @@ module.exports = function suite(test, renderer, parser) {
     assert.equal(render(fixture, options), expected);
   });
 
+  test('{Attrs} quotes JSON values containing apostrophes', () => {
+    const fixture = {attrs: {'x-data': `{"a":"it's"}`}};
+    assert.equal(render(fixture), `<div x-data="{&quot;a&quot;:&quot;it's&quot;}"></div>`);
+  });
+
+  test('{Options} single quotes fall back to double quotes for apostrophes', () => {
+    const fixture = {tag: 'img', attrs: {alt: "it's", width: 20}};
+    const options = {quoteStyle: quoteStyleEnum.Single};
+    assert.equal(render(fixture, options), `<img alt="it's" width='20'>`);
+    assert.equal(render(fixture, {...options, quoteAllAttributes: false}), `<img alt="it's" width='20'>`);
+  });
+
+  test('{Options} single and smart quotes protect values containing both delimiters', () => {
+    const fixture = {tag: 'img', attrs: {alt: `"it's"`}};
+    const expected = `<img alt="&quot;it's&quot;">`;
+    for (const quoteStyle of [quoteStyleEnum.Single, quoteStyleEnum.Smart]) {
+      assert.equal(render(fixture, {quoteStyle, replaceQuote: false}), expected);
+      assert.equal(render(fixture, {quoteStyle}), expected);
+    }
+  });
+
   test('{Options} {quoteStyle} 1 - single quote', () => {
     const options = {replaceQuote: false, quoteStyle: quoteStyleEnum.Single};
 
