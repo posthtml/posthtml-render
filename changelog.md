@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Do not emit end tags after a `<plaintext>` element outside SVG/MathML. In HTML such an element turns the rest of the document into text, so posthtml-parser 0.13 (htmlparser2 12) returns everything after it as its content and the source cannot contain those end tags. Rendering now reproduces the source instead of appending `</plaintext></div>`.
 * Replace the legacy build, lint and test toolchain with TypeScript, ESLint and native Node.js tests; retain Node.js 12 runtime support.
 * Check the full suite and CJS/ESM consumers against a built npm tarball across the runtime matrix.
 * Make declarations self-contained, including mixed nested content arrays, and check TypeScript 4.3.5 and current consumers.
