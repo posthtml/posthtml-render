@@ -83,6 +83,19 @@ export type Options = {
   quoteStyle?: quoteStyleEnum;
 };
 
+const FOREIGN_CONTENT_TAGS = new Set(['svg', 'math']);
+const HTML_INTEGRATION_TAGS = new Set([
+  'mi',
+  'mo',
+  'mn',
+  'ms',
+  'mtext',
+  'annotation-xml',
+  'foreignObject',
+  'desc',
+  'title',
+]);
+
 const SINGLE_TAGS: Array<string | RegExp> = [
   'area',
   'base',
@@ -145,9 +158,14 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     tree = [tree];
   }
 
-  return html(tree);
+  // Outside SVG/MathML, <plaintext> switches the HTML tokenizer to plain text
+  // until the end of the document, so no end tag can follow it in the source.
+  // Mirrors htmlparser2: only exact `svg`/`math` start foreign content.
+  let inPlaintext = false;
 
-  function html(tree: Array<Node | Node[] | false | null | undefined>) {
+  return html(tree, false);
+
+  function html(tree: Array<Node | Node[] | false | null | undefined>, foreign: boolean) {
     let result = '';
 
     for (const node of tree) {
@@ -168,7 +186,7 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
           continue;
         }
 
-        result += html(node);
+        result += html(node, foreign);
 
         continue;
       }
@@ -188,12 +206,18 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
       }
 
       if (node.tag === false) {
-        result += html(node.content);
+        result += html(node.content, foreign);
 
         continue;
       }
 
       const tag = typeof node.tag === 'string' ? node.tag : 'div';
+      const contentForeign = FOREIGN_CONTENT_TAGS.has(tag)
+        || (foreign && !HTML_INTEGRATION_TAGS.has(tag));
+
+      if (!foreign && tag.toLowerCase() === 'plaintext') {
+        inPlaintext = true;
+      }
 
       result += `<${tag}`;
 
@@ -228,15 +252,19 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
         }
 
         if (node.content) {
-          result += html(node.content);
+          result += html(node.content, contentForeign);
         }
       } else if (closingSingleTag === closingSingleTagOptionEnum.closeAs && node.closeAs) {
         const type = node.closeAs
           ? closingSingleTagTypeEnum[node.closeAs]
           : closingSingleTagTypeEnum.default;
-        result += `${closeAs[type]}${html(node.content)}`;
+        result += `${closeAs[type]}${html(node.content, contentForeign)}`;
       } else {
-        result += `>${html(node.content)}</${tag}>`;
+        result += `>${html(node.content, contentForeign)}`;
+
+        if (!inPlaintext) {
+          result += `</${tag}>`;
+        }
       }
     }
 
