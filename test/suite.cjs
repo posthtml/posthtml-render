@@ -347,49 +347,17 @@ module.exports = function suite(test, renderer, parser) {
     assert.equal(render(tree), html);
   });
 
-  test('{Tags} {plaintext} omits end tags that cannot follow it', () => {
-    // What posthtml-parser 0.13 (htmlparser2 12) returns for
-    // <div><plaintext>a</plaintext></div><b>x</b>
-    const tree = [{tag: 'div', content: [{tag: 'plaintext', content: ['a</plaintext></div><b>x</b>']}]}];
-    assert.equal(render(tree), '<div><plaintext>a</plaintext></div><b>x</b>');
-  });
-
-  test('{Tags} {plaintext} is case-insensitive', () => {
-    assert.equal(render([{tag: 'PLAINTEXT', content: ['a</PLAINTEXT>']}]), '<PLAINTEXT>a</PLAINTEXT>');
-  });
-
-  test('{Tags} {plaintext} omits end tags of later nodes', () => {
-    const tree = [{tag: 'plaintext', content: ['a']}, {tag: 'b', content: ['x']}];
-    assert.equal(render(tree), '<plaintext>a<b>x');
-  });
-
-  test('{Tags} {plaintext} is a regular element inside SVG and MathML', () => {
+  test('{Tags} {plaintext} renders end tags like any element', () => {
+    // posthtml-parser 0.11/0.12 return <plaintext> as a regular element with siblings
     const tree = [
-      {tag: 'svg', content: [{tag: 'plaintext', content: ['a']}, {tag: 'b', content: ['x']}]},
-      {tag: 'math', content: [{tag: 'plaintext', content: ['b']}]},
-      {tag: 'i', content: ['y']},
+      {tag: 'iframe', content: [{tag: 'plaintext', content: ['&copy;']}]},
+      {tag: 'div', content: [{tag: 'plaintext', content: ['a']}, {tag: 'span'}]},
+      {tag: 'p', content: ['b']},
     ];
     assert.equal(
       render(tree),
-      '<svg><plaintext>a</plaintext><b>x</b></svg><math><plaintext>b</plaintext></math><i>y</i>',
+      '<iframe><plaintext>&copy;</plaintext></iframe><div><plaintext>a</plaintext><span></span></div><p>b</p>',
     );
-  });
-
-  test('{Tags} {plaintext} switches to text inside HTML integration points', () => {
-    const tree = [{tag: 'svg', content: [{tag: 'foreignObject', content: [
-      {tag: 'plaintext', content: ['a</plaintext></foreignObject></svg>']},
-    ]}]}];
-    assert.equal(render(tree), '<svg><foreignObject><plaintext>a</plaintext></foreignObject></svg>');
-  });
-
-  test('{Tags} {plaintext} keeps foreign detection case-sensitive like htmlparser2', () => {
-    const tree = [{tag: 'SVG', content: [{tag: 'plaintext', content: ['a</plaintext></SVG>']}]}];
-    assert.equal(render(tree), '<SVG><plaintext>a</plaintext></SVG>');
-  });
-
-  test('{Tags} {plaintext} state does not leak between render calls', () => {
-    render([{tag: 'plaintext', content: ['a']}]);
-    assert.equal(render([{tag: 'b', content: ['x']}]), '<b>x</b>');
   });
 
   test('{Options} {singleTag} Defaults', () => {

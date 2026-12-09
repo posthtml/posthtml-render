@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Revert the `<plaintext>` change from 3.1.0. It omitted end tags after any `<plaintext>` element, which corrupted trees from posthtml-parser 0.11/0.12 (used by posthtml 0.16.x), where `<plaintext>` is a regular element followed by siblings. `<plaintext>` renders with an end tag again, as in 3.0.0.
+
 ## 3.1.0 (2026-12-03)
 
 * Do not emit end tags after a `<plaintext>` element outside SVG/MathML. In HTML such an element turns the rest of the document into text, so posthtml-parser 0.13 (htmlparser2 12) returns everything after it as its content and the source cannot contain those end tags. Rendering now reproduces the source instead of appending `</plaintext></div>`.
