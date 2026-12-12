@@ -1,6 +1,8 @@
 ## Unreleased
 
-* Revert the `<plaintext>` change from 3.1.0. It omitted end tags after any `<plaintext>` element, which corrupted trees from posthtml-parser 0.11/0.12 (used by posthtml 0.16.x), where `<plaintext>` is a regular element followed by siblings. `<plaintext>` renders with an end tag again, as in 3.0.0.
+## 3.1.1 (2026-12-12)
+
+* Restore closing tags for `<plaintext>`, its ancestors and subsequent elements, as in 3.0.0. Version 3.1.0 dropped these tags when rendering trees from posthtml-parser 0.11 and 0.12, affecting PostHTML 0.16.x and htmlnano.
 
 ## 3.1.0 (2026-12-03)
 
