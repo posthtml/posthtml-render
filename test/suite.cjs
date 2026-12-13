@@ -360,6 +360,46 @@ module.exports = function suite(test, renderer, parser) {
     );
   });
 
+  test('{Tags} {plaintext} stops after an element marked by posthtml-parser 0.13', () => {
+    const tree = [
+      {
+        tag: 'div',
+        content: [
+          {
+            tag: 'plaintext',
+            plaintext: true,
+            attrs: {title: '©'},
+            content: ['&copy;</plaintext><p>&copy;</p></div><p>x</p>'],
+          },
+        ],
+      },
+    ];
+    assert.equal(render(tree), '<div><plaintext title="©">&copy;</plaintext><p>&copy;</p></div><p>x</p>');
+  });
+
+  test('{Tags} {plaintext} omits the end tags of all ancestors', () => {
+    const tree = [{tag: 'a', content: [{tag: 'b', content: [{tag: 'plaintext', plaintext: true, content: ['x']}]}]}];
+    assert.equal(render(tree), '<a><b><plaintext>x');
+  });
+
+  test('{Tags} {plaintext} ignores later nodes inside wrappers and arrays', () => {
+    const tree = [
+      {tag: false, content: [[{tag: 'plaintext', plaintext: true, content: ['a']}], {tag: 'b', content: ['x']}]},
+      {tag: 'i', content: ['y']},
+    ];
+    assert.equal(render(tree), '<plaintext>a');
+  });
+
+  test('{Tags} {plaintext} keeps the flag local to one render call', () => {
+    render([{tag: 'plaintext', plaintext: true, content: ['a']}]);
+    assert.equal(render([{tag: 'b', content: ['x']}]), '<b>x</b>');
+  });
+
+  test('{Tags} {plaintext} flag does not apply to single tags', () => {
+    const tree = [{tag: 'div', content: [{tag: 'plaintext', plaintext: true, content: ['a']}]}];
+    assert.equal(render(tree, {singleTags: ['plaintext']}), '<div><plaintext>a</div>');
+  });
+
   test('{Options} {singleTag} Defaults', () => {
     const SINGLE_TAGS_LOWERCASE = [
       'area', 'base', 'br', 'col', 'command', 'embed', 'hr', 'img', 'input', 'keygen', 'link', 'menuitem', 'meta', 'param', 'source', 'track', 'wbr',

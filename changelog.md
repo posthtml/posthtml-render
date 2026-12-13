@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Stop after a node with `plaintext: true`, which `posthtml-parser` 0.13.2 sets on `<plaintext>` in HTML mode. Its content is the rest of the source as text, so the renderer no longer appends `</plaintext>` and other closing tags that turn up as visible text. Trees from earlier parsers have no flag and render as before.
+
 ## 3.1.1 (2026-12-12)
 
 * Restore closing tags for `<plaintext>`, its ancestors and subsequent elements, as in 3.0.0. Version 3.1.0 dropped these tags when rendering trees from posthtml-parser 0.11 and 0.12, affecting PostHTML 0.16.x and htmlnano.

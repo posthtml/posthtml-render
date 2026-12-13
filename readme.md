@@ -68,6 +68,8 @@ Boolean `true` attributes render without a value; `false` attributes are omitted
 
 Rendering normalizes scalar node content into arrays in place.
 
+`posthtml-parser` sets `plaintext: true` on a `<plaintext>` element whose content is the rest of the source as text. After such an element the renderer emits nothing more: no end tag for the element or its ancestors, and no later nodes. Trees from `posthtml-parser` 0.12 and earlier have no flag, and `<plaintext>` in them renders like any other element.
+
 ## Options
 
 | Option | Default | Description |
