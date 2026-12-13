@@ -10,6 +10,9 @@ type NodeTag = {
   attrs?: Attributes;
   content?: NodeText | Array<Node | Node[]>;
   location?: {start: Position; end: Position};
+  // Set by posthtml-parser on <plaintext>: its content is the rest of the
+  // source as text, so no end tag may follow it.
+  plaintext?: boolean;
 };
 
 export enum quoteStyleEnum {
@@ -145,12 +148,20 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     tree = [tree];
   }
 
+  // Nothing is emitted after a plaintext element: its content already holds
+  // the rest of the source as text, including every closing tag that follows.
+  let plaintext = false;
+
   return html(tree);
 
   function html(tree: Array<Node | Node[] | false | null | undefined>) {
     let result = '';
 
     for (const node of tree) {
+      if (plaintext) {
+        break;
+      }
+
       // Undefined, null, '', [], NaN
       if (
         node === false
@@ -236,7 +247,18 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
           : closingSingleTagTypeEnum.default;
         result += `${closeAs[type]}${html(node.content)}`;
       } else {
-        result += `>${html(node.content)}</${tag}>`;
+        result += `>${html(node.content)}`;
+
+        // Stop for a plaintext element, or for an ancestor of one.
+        if (node.plaintext === true) {
+          plaintext = true;
+        }
+
+        if (plaintext) {
+          break;
+        }
+
+        result += `</${tag}>`;
       }
     }
 

@@ -8,6 +8,7 @@ const tree: Node[] = [
   {tag: 'div', attrs: {hidden: true, count: 3}, content: ['text', [{tag: 'br'}]]},
   {tag: false, content: [42], location: {start: {line: 1, column: 1}, end: {line: 1, column: 2}}},
   {tag: 'custom', closeAs: closingSingleTagTypeEnum.slash},
+  {tag: 'plaintext', plaintext: true, content: ['text']},
 ];
 const options: Options = {
   singleTags: ['custom', /^svg:/],
