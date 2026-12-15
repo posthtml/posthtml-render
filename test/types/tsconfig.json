@@ -4,7 +4,10 @@
     "module": "Node16",
     "moduleResolution": "Node16",
     "strict": true,
-    "types": []
+    "types": [],
+    "paths": {
+      "posthtml-render": ["../../types/posthtml-render.d.ts"]
+    }
   },
   "include": ["consumer.ts", "consumer.mts"]
 }

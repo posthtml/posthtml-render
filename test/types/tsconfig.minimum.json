@@ -4,7 +4,10 @@
     "module": "commonjs",
     "moduleResolution": "node",
     "strict": true,
-    "types": []
+    "types": [],
+    "paths": {
+      "posthtml-render": ["../../types/posthtml-render.d.ts"]
+    }
   },
   "include": ["consumer.ts"]
 }

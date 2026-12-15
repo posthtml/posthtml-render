@@ -1,89 +1,50 @@
-// Keep the serialized tree structural and independent of parser dependencies.
-type Attributes = Record<string, string | number | boolean>;
-type NodeText = string | number;
-type Position = {line: number; column: number};
-type NodeTag = {
-  tag?: string | boolean;
-  attrs?: Attributes;
-  content?: NodeText | Array<Node | Node[]>;
-  location?: {start: Position; end: Position};
-  // Set by posthtml-parser on <plaintext>: its content is the rest of the
-  // source as text, so no end tag may follow it.
-  plaintext?: boolean;
+'use strict';
+
+/**
+ * Serialize a PostHTML tree to HTML/XML.
+ *
+ * The tree and options are structural and independent of parser dependencies.
+ * The public declarations are maintained by hand in `types/posthtml-render.d.ts`.
+ *
+ * @typedef {Object<string, string | number | boolean>} Attributes
+ * @typedef {string | number} NodeText
+ * @typedef {{line: number, column: number}} Position
+ * @typedef {Object} NodeTag
+ * @property {string | boolean} [tag] Missing tag defaults to `div`; `false` unwraps the content.
+ * @property {Attributes} [attrs]
+ * @property {NodeText | Array<Node | Node[]>} [content]
+ * @property {{start: Position, end: Position}} [location]
+ * @property {boolean} [plaintext] Set by posthtml-parser: its content is the rest of the source as text, so no end tag may follow it.
+ * @property {import('../types/posthtml-render').closingSingleTagTypeEnum} [closeAs]
+ * @typedef {NodeText | NodeTag} Node
+ * @typedef {import('../types/posthtml-render').Options} Options
+ */
+
+// Numeric values also expose the reverse mapping of the previous TypeScript
+// build, for example `quoteStyleEnum[2] === 'Double'`.
+const quoteStyleEnum = {
+  Smart: 0,
+  Single: 1,
+  Double: 2,
+  0: 'Smart',
+  1: 'Single',
+  2: 'Double',
 };
 
-export enum quoteStyleEnum {
-  Smart,
-  Single,
-  Double,
-}
-
-export enum closingSingleTagOptionEnum {
-  tag = 'tag',
-  slash = 'slash',
-  default = 'default',
-  closeAs = 'closeAs',
-}
-
-export enum closingSingleTagTypeEnum {
-  tag = 'tag',
-  slash = 'slash',
-  default = 'default',
-}
-
-export type Node = NodeText | NodeTag & {
-  closeAs?: closingSingleTagTypeEnum;
+const closingSingleTagOptionEnum = {
+  tag: 'tag',
+  slash: 'slash',
+  default: 'default',
+  closeAs: 'closeAs',
 };
 
-export type Options = {
-  /**
-   * Custom single tags (selfClosing).
-   *
-   * @default []
-   */
-  singleTags?: Array<string | RegExp>;
-
-  /**
-   * Closing format for single tag.
-   *
-   * Formats:
-   *
-   * tag: `<br></br>`, slash: `<br />`, default: `<br>`
-   *
-   */
-  closingSingleTag?: closingSingleTagOptionEnum;
-
-  /**
-   * If all attributes should be quoted.
-   * Otherwise attributes will be unquoted when allowed.
-   *
-   * @default true
-   */
-  quoteAllAttributes?: boolean;
-
-  /**
-   * Replaces quotes in attribute values with `&quot;`.
-   *
-   * @default true
-   */
-  replaceQuote?: boolean;
-
-  /**
-   * Quote style
-   *
-   * 0 - Smart quotes
-   *   <img src="https://example.com/example.png" onload='testFunc("test")'>
-   * 1 - Single quotes
-   *   <img src='https://example.com/example.png' onload='testFunc("test")'>
-   * 2 - double quotes
-   *   <img src="https://example.com/example.png" onload="testFunc("test")">
-   *
-   * @default 2
-   */
-  quoteStyle?: quoteStyleEnum;
+const closingSingleTagTypeEnum = {
+  tag: 'tag',
+  slash: 'slash',
+  default: 'default',
 };
 
-const SINGLE_TAGS: Array<string | RegExp> = [
+const SINGLE_TAGS = [
   'area',
   'base',
   'br',
@@ -114,7 +75,7 @@ const defaultOptions = {
 
 // This is a quoting heuristic, not JSON validation. Template expressions
 // such as {"active": isActive} also keep their double quotes.
-function isJsonAttribute(value: string): boolean {
+function isJsonAttribute(value) {
   if (!value.includes('"')) {
     return false;
   }
@@ -144,7 +105,14 @@ function isJsonAttribute(value: string): boolean {
   return quote !== -1 && text.includes('":', quote + 1);
 }
 
-export function render(tree?: Node | Node[], options: Options = {}): string {
+/**
+ * Serialize a PostHTML tree to HTML/XML.
+ *
+ * @param {Node | Node[]} [tree] A string, number, node object or array.
+ * @param {Options} [options]
+ * @returns {string}
+ */
+function render(tree, options = {}) {
   let st = SINGLE_TAGS;
 
   if (options.singleTags) {
@@ -165,9 +133,8 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     quoteStyle,
   } = options;
 
-  const singleRegExp: RegExp[] = singleTags
-    ?.filter((tag): tag is RegExp => tag instanceof RegExp)
-    ?? [];
+  // Node.js 12 has no optional chaining; `singleTags` is always an array here.
+  const singleRegExp = singleTags.filter(tag => tag instanceof RegExp);
 
   if (!Array.isArray(tree)) {
     if (!tree) {
@@ -183,7 +150,7 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
 
   return html(tree);
 
-  function html(tree: Array<Node | Node[] | false | null | undefined>) {
+  function html(tree) {
     let result = '';
 
     for (const node of tree) {
@@ -294,19 +261,19 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     return result;
   }
 
-  function isSingleTag(tag: string) {
+  function isSingleTag(tag) {
     if (singleRegExp.length > 0) {
       return singleRegExp.some(reg => reg.test(tag));
     }
 
-    if (!singleTags?.includes(tag.toLowerCase())) {
+    if (!singleTags.includes(tag.toLowerCase())) {
       return false;
     }
 
     return true;
   }
 
-  function attrs(object: Attributes) {
+  function attrs(object) {
     let attr = '';
 
     for (const [key, value] of Object.entries(object)) {
@@ -336,7 +303,7 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     return attr;
   }
 
-  function makeAttr(key: string, attrValue: string | number | boolean, quoteStyle = 1): string {
+  function makeAttr(key, attrValue, quoteStyle = 1) {
     if (quoteStyle === 1) {
       // Single Quote
       return ` ${key}='${attrValue}'`;
@@ -355,3 +322,10 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
     return ` ${key}="${attrValue}"`;
   }
 }
+
+module.exports = {
+  closingSingleTagOptionEnum,
+  closingSingleTagTypeEnum,
+  quoteStyleEnum,
+  render,
+};

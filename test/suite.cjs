@@ -1,9 +1,9 @@
 const assert = require('assert').strict;
 const fs = require('fs');
 const path = require('path');
-const tree = require('./templates/parser.cjs');
+const tree = require('./templates/tree.cjs');
 
-module.exports = function suite(test, renderer, parser) {
+module.exports = function suite(test, renderer) {
   const {
     closingSingleTagOptionEnum,
     closingSingleTagTypeEnum,
@@ -109,6 +109,10 @@ module.exports = function suite(test, renderer, parser) {
     const expected = '<div val="5"></div>';
 
     assert.equal(render(fixture), expected);
+  });
+
+  test('{Attrs} {Number} with smart quotes', () => {
+    assert.equal(render({attrs: {val: 5}}, {quoteStyle: quoteStyleEnum.Smart}), '<div val="5"></div>');
   });
 
   test('{Attrs} {String} (double quotes)', () => {
@@ -239,7 +243,8 @@ module.exports = function suite(test, renderer, parser) {
     const html = `
     <div>String Template</div>
   `;
-    const tree = parser(html);
+    // The tree posthtml-parser produces for the template above.
+    const tree = ['\n    ', {tag: 'div', content: ['String Template']}, '\n  '];
     assert.equal(html, render(tree));
   });
 

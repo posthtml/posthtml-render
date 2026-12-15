@@ -1,5 +1,5 @@
-import {render, quoteStyleEnum} from '../../dist/index.js';
-import type {Node, Options} from '../../dist/index.js';
+import {render, quoteStyleEnum} from 'posthtml-render';
+import type {Node, Options} from 'posthtml-render';
 
 const tree: Node = {tag: 'p', content: ['hello', [{tag: 'br'}]]};
 const marked: Node = {tag: 'plaintext', plaintext: true, content: ['text']};

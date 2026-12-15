@@ -1,11 +1,11 @@
 import js from '@eslint/js';
 import globals from 'globals';
-import tseslint from 'typescript-eslint';
 
 export default [
-  {ignores: ['dist/**', 'coverage/**', 'artifacts/**']},
+  {ignores: ['coverage/**', 'artifacts/**']},
   js.configs.recommended,
-  ...tseslint.configs.recommended.map(config => ({...config, files: ['**/*.ts']})),
+  // The published sources run on Node.js 12 without a build step.
+  {files: ['src/**/*.js'], languageOptions: {ecmaVersion: 2019}},
   {files: ['**/*.cjs'], rules: {indent: ['error', 2]}},
   {languageOptions: {globals: globals.node}},
 ];

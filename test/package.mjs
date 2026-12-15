@@ -2,7 +2,7 @@ import assert from 'assert';
 import path from 'path';
 import url from 'url';
 
-const entry = path.join(process.env.POSTHTML_RENDER_PACKAGE, 'dist/index.js');
+const entry = path.join(process.env.POSTHTML_RENDER_PACKAGE, 'src/index.js');
 import(url.pathToFileURL(entry).href).then(namespace => {
   const {render, quoteStyleEnum} = namespace.default;
   assert.strictEqual(render({tag: 'p', content: ['hello']}), '<p>hello</p>');
