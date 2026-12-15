@@ -306,7 +306,7 @@ function render(tree, options = {}) {
   function makeAttr(key, attrValue, quoteStyle = 1) {
     if (quoteStyle === 1) {
       // Single Quote
-      return ` ${key}='${attrValue}'`;
+      return makeSingleQuotedAttr(key, attrValue);
     }
 
     if (quoteStyle === 2) {
@@ -316,10 +316,18 @@ function render(tree, options = {}) {
 
     // Smart Quote
     if (typeof attrValue === 'string' && attrValue.includes('"')) {
-      return ` ${key}='${attrValue}'`;
+      return makeSingleQuotedAttr(key, attrValue);
     }
 
     return ` ${key}="${attrValue}"`;
+  }
+
+  function makeSingleQuotedAttr(key, attrValue) {
+    if (typeof attrValue === 'string' && attrValue.includes("'")) {
+      return ` ${key}="${attrValue.replace(/"/g, '&quot;')}"`;
+    }
+
+    return ` ${key}='${attrValue}'`;
   }
 }
 

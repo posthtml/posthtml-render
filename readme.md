@@ -91,7 +91,11 @@ not JSON validation: objects with quoted keys and arrays of them use single
 quotes regardless of `quoteStyle`. `{"active": isActive}` keeps its double
 quotes, while `{}`, `[]` and `[1,2]` follow the normal rules.
 
-`replaceQuote` runs before the quote style is chosen:
+If an attribute that would use single quotes contains an apostrophe, the
+renderer uses double quotes and escapes any embedded `"` as `&quot;`. This
+also applies to JSON-like values and when `replaceQuote` is `false`.
+
+For non-JSON values, `replaceQuote` runs before the quote style is chosen:
 
 ```js
 const image = {tag: 'img', attrs: {onload: 'testFunc("test")'}};
