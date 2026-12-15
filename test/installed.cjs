@@ -11,7 +11,7 @@ suite((name, run) => {
     console.error('Failed: ' + name);
     throw error;
   }
-}, require(process.env.POSTHTML_RENDER_PACKAGE), require('posthtml-parser').default);
+}, require(process.env.POSTHTML_RENDER_PACKAGE));
 assert.ok(count >= 49, 'Expected the complete renderer suite');
 console.log(count + ' packed renderer tests passed on ' + process.version);
 require('./package.cjs');

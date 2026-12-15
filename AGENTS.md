@@ -38,7 +38,7 @@ Custom single-tag string names are matched against a lowercased tag name. Test m
 
 ## Types, integration and releases
 
-Keep the renderer free of runtime dependencies. Parser is a development-only round-trip fixture dependency. Version 0.9 is retained so that the same suite runs on Node.js 12; current parser integration is checked through core. Public renderer declarations use structural AST types and must compile in a standalone production consumer without parser installed. Keep those shapes compatible with current parser output.
+The renderer has no runtime dependency and no parser dependency at all; the suite uses static tree fixtures. Parser integration is checked through core's packed suite and its cross-package tests. Public renderer declarations use structural AST types and must compile in a standalone production consumer without a parser installed. Keep those shapes compatible with current parser output.
 
 After checks, pack with `npm pack --ignore-scripts --pack-destination artifacts`, then run the renderer's `test:packed`. From core, run `npm run test:packed -- <core.tgz> --render <render.tgz>` and add `--parser <parser.tgz>` for coordinated AST changes. Test parser-to-renderer round trips and all core processing modes with actual tarballs rather than `npm link`.
 
