@@ -120,6 +120,10 @@ Values containing spaces or other characters that require quotes stay quoted.
 JSON object/array strings recognized by `is-json` use single quotes independently
 of `quoteStyle`.
 
+If an attribute that would use single quotes contains an apostrophe, the
+renderer uses double quotes and escapes any embedded `"` as `&quot;`. This
+also applies to JSON-like values and when `replaceQuote` is `false`.
+
 `replaceQuote` runs before the quote style is selected. Set it to `false` to keep
 embedded double quotes when using single or smart quotes:
 

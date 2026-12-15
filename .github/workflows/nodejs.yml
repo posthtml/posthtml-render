@@ -2,10 +2,10 @@ name: build
 
 on:
   push:
-    branches: [master]
+    branches: [master, maintenance/3.1]
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [master]
+    branches: [master, maintenance/3.1]
   workflow_dispatch:
 
 permissions:
