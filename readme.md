@@ -1,6 +1,7 @@
 # PostHTML Render
 
-Serialize a [PostHTML](https://github.com/posthtml/posthtml) tree to HTML/XML.
+Serialize a [PostHTML](https://github.com/posthtml/posthtml) tree to HTML/XML
+without runtime dependencies.
 
 Requires Node.js 12 or newer. TypeScript declarations are included and checked
 with TypeScript 4.3 and the current compiler.
@@ -117,8 +118,10 @@ render(tree, {quoteAllAttributes: false}); // <a href=/about/></a>
 ```
 
 Values containing spaces or other characters that require quotes stay quoted.
-JSON object/array strings recognized by `is-json` use single quotes independently
-of `quoteStyle`.
+JSON-like objects with quoted keys and arrays of such objects use single quotes
+independently of `quoteStyle`. This is a quoting heuristic, not JSON validation:
+`{"active": isActive}` keeps its double quotes, while `{}`, `[]` and `[1,2]`
+follow the normal quoting rules.
 
 `replaceQuote` runs before the quote style is selected. Set it to `false` to keep
 embedded double quotes when using single or smart quotes:

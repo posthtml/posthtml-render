@@ -25,9 +25,8 @@ try {
   // Only the parser round-trip fixture needs a dependency. It is not installed
   // alongside the production renderer, nor loaded by the renderer itself.
   install(harness, {'posthtml-parser': lock.packages['node_modules/posthtml-parser'].version});
-  for (const dependency of ['typescript', 'posthtml-parser', 'eslint']) {
-    assert.equal(fs.existsSync(path.join(consumer, 'node_modules', dependency)), false);
-  }
+  const installed = fs.readdirSync(path.join(consumer, 'node_modules')).filter(name => !name.startsWith('.'));
+  assert.deepEqual(installed, ['posthtml-render'], 'The renderer must install without runtime dependencies');
   const tests = path.join(work, 'test');
   fs.cpSync(__dirname, tests, {recursive: true});
   const entry = path.join(consumer, 'node_modules/posthtml-render');

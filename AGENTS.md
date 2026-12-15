@@ -32,13 +32,13 @@ CI packs one checked build, then runs the complete synchronous suite against iso
 
 Preserve raw text/comment/directive strings, numeric content, nested arrays, boolean attributes, `tag: false` unwrapping and all single-tag closing modes. The renderer currently normalizes some node content in place; test observable behavior before changing this.
 
-Quoting is a public contract: check quote styles, embedded quotes, JSON-valued attributes and unquoted values. `is-json` has specific object/array recognition semantics; a generic `JSON.parse` success check is not automatically equivalent. Compare exact rendered HTML when changing this path.
+Quoting is a public contract: check quote styles, embedded quotes, JSON-valued attributes and unquoted values. Preserve the legacy object/array quoting heuristic, including template expressions and mixed arrays. A generic `JSON.parse` success check is not equivalent. Compare exact rendered HTML when changing this path.
 
 Custom single-tag string names are matched against a lowercased tag name. Test mixed-case SVG/XML and RegExp tags explicitly when changing single-tag logic.
 
 ## Types, integration and releases
 
-Parser is a development-only round-trip fixture dependency. Version 0.9 is retained so that the same suite runs on Node.js 12; current parser integration is checked through core. Public renderer declarations use structural AST types and must compile in a standalone production consumer without parser installed. Keep those shapes compatible with current parser output; do not introduce a parser runtime dependency.
+Keep the renderer free of runtime dependencies. Parser is a development-only round-trip fixture dependency. Version 0.9 is retained so that the same suite runs on Node.js 12; current parser integration is checked through core. Public renderer declarations use structural AST types and must compile in a standalone production consumer without parser installed. Keep those shapes compatible with current parser output.
 
 After checks, build and pack with `npm pack --ignore-scripts --pack-destination artifacts`, then run the renderer's `test:packed`. From core, run `npm run test:packed -- <core.tgz> --render <render.tgz>` and add `--parser <parser.tgz>` for coordinated AST changes. Test parser-to-renderer round trips and all core processing modes with actual tarballs rather than `npm link`.
 
