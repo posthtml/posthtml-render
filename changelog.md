@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Fix malformed attributes containing apostrophes in JSON-like values and single or smart quote mode ([#75](https://github.com/posthtml/posthtml-render/pull/75), thanks @vytenisu).
 * Remove `is-json`, the last runtime dependency, while preserving the existing quoting rules for JSON-like attribute values.
 * Publish the plain JavaScript source with hand-maintained declarations instead of a compiled `dist` directory. The entry moves from `dist/index.js` to `src/index.js` and the declarations from `dist/index.d.ts` to `types/posthtml-render.d.ts`. Imports of the package root, the exported names, the declarations, Node.js 12 support and the rendered output are unchanged.
 * **Breaking:** `posthtml-render/dist` and `posthtml-render/dist/index.js` are no longer published. Import `posthtml-render` instead.
