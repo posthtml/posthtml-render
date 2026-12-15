@@ -11,13 +11,13 @@ npm ci
 npm run check
 ```
 
-`check` builds with TypeScript, runs ESLint, checks current and minimum
-TypeScript consumers, runs the full suite with coverage, and verifies CommonJS
-and native ESM loading. `prepublishOnly` runs the same checks before publication.
+`check` runs ESLint, checks current and minimum TypeScript consumer fixtures
+against the hand-maintained declarations, runs the full suite with coverage, and
+verifies CommonJS and native ESM loading. `prepublishOnly` runs the same checks
+before publication.
 
-- `npm test` rebuilds and runs the suite with coverage.
-- `npm run test:unit` tests the existing build with `node:test`.
-- `npm run dev` watches TypeScript sources.
+- `npm test` runs the suite with coverage. There is no build step.
+- `npm run test:unit` tests the sources with `node:test`.
 - `npm run typecheck:minimum` checks TypeScript 4.3.5 consumers.
 
 Development tools require modern Node.js; the published renderer still supports
@@ -27,7 +27,7 @@ checked through PostHTML's packed-package suite.
 
 ## Installed-package checks
 
-After `npm run check`, pack the built output and test it:
+After `npm run check`, pack the package and test it:
 
 ```sh
 mkdir -p artifacts
@@ -42,7 +42,7 @@ CJS/ESM consumers, then compiles standalone TypeScript consumers. Pass
 npm and TypeScript remain on Node.js 24. Failed fixtures are preserved for
 debugging; `POSTHTML_TEST_TMP` selects their temporary parent directory.
 
-CI builds one tarball on Node.js 24 and tests that artifact on Node.js 12.0,
+CI packs one tarball on Node.js 24 and tests that artifact on Node.js 12.0,
 12/14/16/18/20/22/24/26. Native ESM checks use the historical experimental flag on
 Node.js versions before 12.17. Coverage reports are workflow artifacts.
 
@@ -56,8 +56,8 @@ For coordinated changes, follow `AGENTS.md` and run the core packed tests with
 - Include exact-output regression tests for changes to rendering behavior.
 - Keep coverage at 100% statements/functions/lines and at least 95% branches.
 - Check public declarations against TypeScript 4.3.5 and the current compiler.
-- Commit `package-lock.json` with dependency changes. Keep generated `dist/`,
-  coverage reports, tarballs and temporary consumers out of commits.
+- Commit `package-lock.json` with dependency changes. Keep coverage reports,
+  tarballs and temporary consumers out of commits.
 - Add user-visible notes to `Unreleased` in `changelog.md`, preserving history.
 - Describe verification in the pull request. Checks run in CI and before npm
   publication; no local Git hooks are installed.

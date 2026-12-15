@@ -111,6 +111,10 @@ module.exports = function suite(test, renderer, parser) {
     assert.equal(render(fixture), expected);
   });
 
+  test('{Attrs} {Number} with smart quotes', () => {
+    assert.equal(render({attrs: {val: 5}}, {quoteStyle: quoteStyleEnum.Smart}), '<div val="5"></div>');
+  });
+
   test('{Attrs} {String} (double quotes)', () => {
     const fixture = {
       attrs: {

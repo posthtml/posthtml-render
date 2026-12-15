@@ -1,7 +1,6 @@
 {
   "reporter": ["lcov", "text"],
-  "include": ["dist/**/*.js"],
-  "exclude-after-remap": false,
+  "include": ["src/**/*.js"],
   "check-coverage": true,
   "statements": 100,
   "functions": 100,

@@ -5,27 +5,26 @@
   "license": "MIT",
   "repository": "posthtml/posthtml-render",
   "author": "Ivan Voischev <voischev.ivan@ya.ru>",
-  "main": "dist/index.js",
+  "main": "src/index.js",
+  "types": "types/posthtml-render.d.ts",
   "engines": {
     "node": ">=12"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc",
-    "dev": "tsc --watch",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test/types/tsconfig.json",
+    "typecheck": "tsc --noEmit -p test/types/tsconfig.json",
     "typecheck:minimum": "npm exec --yes --package=typescript@4.3.5 -- tsc --noEmit -p test/types/tsconfig.minimum.json",
-    "test": "npm run build && npm run test:coverage",
+    "test": "npm run test:coverage",
     "test:unit": "node --test test/core.test.cjs",
     "test:coverage": "c8 node --test test/core.test.cjs",
     "test:package": "node test/package.cjs",
     "test:packed": "node test/packed.cjs",
-    "check": "npm run build && npm run lint && npm run typecheck && npm run typecheck:minimum && npm run test:coverage && npm run test:package",
-    "prepare": "npm run build",
+    "check": "npm run lint && npm run typecheck && npm run typecheck:minimum && npm run test:coverage && npm run test:package",
     "prepublishOnly": "npm run check"
   },
   "files": [
-    "dist"
+    "src",
+    "types"
   ],
   "keywords": [
     "posthtml",
@@ -39,8 +38,6 @@
     "eslint": "^10.13.0",
     "globals": "^17.13.0",
     "posthtml-parser": "^0.9.1",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.1"
-  },
-  "types": "dist/index.d.ts"
+    "typescript": "~6.0.3"
+  }
 }

@@ -1,7 +1,7 @@
 import {
   render, Node, Options, quoteStyleEnum,
   closingSingleTagOptionEnum, closingSingleTagTypeEnum,
-} from '../..';
+} from 'posthtml-render';
 
 const tree: Node[] = [
   '<!doctype html>',

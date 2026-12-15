@@ -11,6 +11,7 @@ assert.equal(renderer.render({tag: 'br'}), '<br>');
 assert.equal(renderer.quoteStyleEnum.Smart, 0);
 assert.equal(renderer.quoteStyleEnum.Single, 1);
 assert.equal(renderer.quoteStyleEnum.Double, 2);
+assert.equal(renderer.quoteStyleEnum[2], 'Double');
 assert.equal(renderer.closingSingleTagOptionEnum.closeAs, 'closeAs');
 
 const major = Number(process.versions.node.split('.')[0]);

@@ -36,12 +36,13 @@ try {
   // Compile against the isolated production package, with no parser types or
   // development packages available from its node_modules or its parent paths.
   for (const file of ['consumer.ts', 'consumer.mts']) {
-    const source = fs.readFileSync(path.join(__dirname, 'types', file), 'utf8')
-      .replaceAll("from '../..'", "from 'posthtml-render'")
-      .replaceAll("from '../../dist/index.js'", "from 'posthtml-render'");
-    fs.writeFileSync(path.join(consumer, file), source);
+    fs.copyFileSync(path.join(__dirname, 'types', file), path.join(consumer, file));
   }
-  fs.copyFileSync(path.join(__dirname, 'types/tsconfig.json'), path.join(consumer, 'tsconfig.json'));
+  // Local checks map the package name to the declarations; the consumer
+  // resolves them from the installed package instead.
+  const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'types/tsconfig.json'), 'utf8'));
+  delete config.compilerOptions.paths;
+  fs.writeFileSync(path.join(consumer, 'tsconfig.json'), JSON.stringify(config, null, 2));
   run(process.execPath, [require.resolve('typescript/bin/tsc'), '--noEmit', '-p',
     path.join(consumer, 'tsconfig.json')], {cwd: consumer});
   passed = true;
