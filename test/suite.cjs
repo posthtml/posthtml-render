@@ -134,6 +134,34 @@ module.exports = function suite(test, renderer, parser) {
     assert.equal(render(fixture), expected);
   });
 
+  test('{Attrs} preserves whitespace and quotes in JSON-like template values', () => {
+    const data = ' \n{ "full name" : user.name }\t';
+    const html = render({attrs: {data}}, {quoteAllAttributes: false, quoteStyle: quoteStyleEnum.Double});
+    assert.equal(html, `<div data='${data}'></div>`);
+  });
+
+  test('{Attrs} single-quotes arrays of objects, including nested arrays', () => {
+    const rows = '[{"id":1}, {"id":2}]';
+    const nested = '[[{"id":1}]]';
+    assert.equal(render({attrs: {rows, nested}}), `<div rows='${rows}' nested='${nested}'></div>`);
+  });
+
+  test('{Attrs} empty containers and primitive arrays follow normal quoting rules', () => {
+    const attrs = {object: '{}', empty: '[]', ids: '[1,2]', names: '["one"]'};
+    assert.equal(render({attrs}), '<div object="{}" empty="[]" ids="[1,2]" names="[&quot;one&quot;]"></div>');
+    assert.equal(render({attrs: {ids: '[1,2]'}}, {quoteAllAttributes: false}), '<div ids=[1,2]></div>');
+  });
+
+  test('{Attrs} keeps the legacy quote choice for mixed object arrays', () => {
+    const attrs = {first: '[{}, {"id":1}]', last: '[{"id":1},{}]'};
+    assert.equal(render({attrs}), `<div first='[{}, {"id":1}]' last="[{&quot;id&quot;:1},{}]"></div>`);
+  });
+
+  test('{Attrs} requires a quoted key inside braces to bypass escaping', () => {
+    const attrs = {key: '{"key"}', missing: '{key":1}', partial: '{"key":1} more'};
+    assert.equal(render({attrs}), '<div key="{&quot;key&quot;}" missing="{key&quot;:1}" partial="{&quot;key&quot;:1} more"></div>');
+  });
+
   test('{Content} {String}', () => {
     const fixture = {content: 'Hello world!'};
     const expected = '<div>Hello world!</div>';

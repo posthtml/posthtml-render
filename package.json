@@ -33,9 +33,6 @@
     "html",
     "xml"
   ],
-  "dependencies": {
-    "is-json": "^2.0.1"
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "c8": "^12.0.0",

@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Remove `is-json`, the last runtime dependency, while preserving the existing quoting rules for JSON-like attribute values.
+
 ## 3.1.2 (2026-12-13)
 
 * Stop after a node with `plaintext: true`, which `posthtml-parser` 0.13.2 sets on `<plaintext>` in HTML mode. Its content is the rest of the source as text, so the renderer no longer appends `</plaintext>` and other closing tags that turn up as visible text. Trees from earlier parsers have no flag and render as before.

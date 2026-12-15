@@ -1,6 +1,3 @@
-// @ts-expect-error -- is-json does not provide declarations.
-import isJSON from 'is-json';
-
 // Keep the serialized tree structural and independent of parser dependencies.
 type Attributes = Record<string, string | number | boolean>;
 type NodeText = string | number;
@@ -114,6 +111,38 @@ const defaultOptions = {
   replaceQuote: true,
   quoteStyle: quoteStyleEnum.Double,
 };
+
+// This is a quoting heuristic, not JSON validation. Template expressions
+// such as {"active": isActive} also keep their double quotes.
+function isJsonAttribute(value: string): boolean {
+  if (!value.includes('"')) {
+    return false;
+  }
+
+  const text = value.replace(/\s+/g, '');
+  let start = 0;
+  let end = text.length - 1;
+
+  // Legacy array handling splits on `},{` and only uses the last part.
+  // Without a separator, unwrap nested arrays without recursing.
+  const separator = text[0] === '[' ? text.lastIndexOf('},{') : -1;
+  while (text[start] === '[' && text[end] === ']') {
+    end--;
+    if (separator !== -1) {
+      start = separator + 2;
+      break;
+    }
+
+    start++;
+  }
+
+  if (text[start] !== '{' || text[end] !== '}') {
+    return false;
+  }
+
+  const quote = text.indexOf('"', start);
+  return quote !== -1 && text.includes('":', quote + 1);
+}
 
 export function render(tree?: Node | Node[], options: Options = {}): string {
   let st = SINGLE_TAGS;
@@ -282,7 +311,7 @@ export function render(tree?: Node | Node[], options: Options = {}): string {
 
     for (const [key, value] of Object.entries(object)) {
       if (typeof value === 'string') {
-        if (isJSON(value)) {
+        if (isJsonAttribute(value)) {
           attr += makeAttr(key, value);
         } else if (quoteAllAttributes || ATTRIBUTE_QUOTES_REQUIRED.test(value)) {
           let attrValue = value;
