@@ -2,7 +2,7 @@
 
 ## Development
 
-Use Node.js 24, selected by `.nvmrc`:
+Use Node.js 24 from `.nvmrc`:
 
 ```sh
 nvm install
@@ -11,67 +11,44 @@ npm ci
 npm run check
 ```
 
-`check` runs ESLint, checks current and minimum TypeScript consumer fixtures
-against the hand-maintained declarations, runs the full suite with coverage, and
-verifies CommonJS and native ESM loading. `prepublishOnly` runs the same checks
-before publication.
+`check` lints, checks the TypeScript consumer fixtures against the hand-maintained
+declarations with the current compiler and TypeScript 4.3.5, runs the suite with
+coverage, and verifies CommonJS and native ESM loading. There is no build step.
+`prepublishOnly` runs the same checks.
 
-- `npm test` runs the suite with coverage. There is no build step.
-- `npm run test:unit` tests the sources with `node:test`.
-- `npm run typecheck:minimum` checks TypeScript 4.3.5 consumers.
-
-Development tools require modern Node.js; the published renderer still supports
-Node.js 12 and newer. The parser 0.9 development dependency supplies a round-trip
-fixture that also works on the oldest runtime. Current parser integration is
-checked through PostHTML's packed-package suite.
+Keep coverage at 100% statements/functions/lines and at least 95% branches.
 
 ## Installed-package checks
 
-After `npm run check`, pack the package and test it:
-
 ```sh
-mkdir -p artifacts
 npm pack --ignore-scripts --pack-destination artifacts
-npm run test:packed -- artifacts/posthtml-render-3.0.0.tgz
+npm run test:packed -- artifacts/posthtml-render-<version>.tgz [--node /path/to/node]
 ```
 
-Use the actual version in the tarball path. `test:packed` installs the production
-package in an isolated consumer, runs the complete shared synchronous suite and
-CJS/ESM consumers, then compiles standalone TypeScript consumers. Pass
-`--node /path/to/node` to run the JavaScript checks with another runtime while
-npm and TypeScript remain on Node.js 24. Failed fixtures are preserved for
-debugging; `POSTHTML_TEST_TMP` selects their temporary parent directory.
+This installs the tarball in an isolated consumer and runs the complete suite,
+the CJS/ESM consumers and the declaration checks against it. CI does the same on
+Node.js 12.0.0, 12, 14, 16, 18, 20, 22, 24 and 26.
 
-CI packs one tarball on Node.js 24 and tests that artifact on Node.js 12.0,
-12/14/16/18/20/22/24/26. Native ESM checks use the historical experimental flag on
-Node.js versions before 12.17. Coverage reports are workflow artifacts.
+The published sources must stay within the syntax Node.js 12 supports. ESLint
+parses `src/` as ES2019, and the packed Node.js 12.0.0 check loads them.
 
-For coordinated changes, follow `AGENTS.md` and run the core packed tests with
-`--render /path/to/posthtml-render-<version>.tgz`.
+## Changes
 
-## Changes and pull requests
-
-- Keep commits focused, with short imperative subjects. Prefixes such as `fix:`,
-  `docs:` and `build:` are optional.
-- Include exact-output regression tests for changes to rendering behavior.
-- Keep coverage at 100% statements/functions/lines and at least 95% branches.
-- Check public declarations against TypeScript 4.3.5 and the current compiler.
+- Keep commits focused and include exact-output regression tests for rendering changes.
 - Commit `package-lock.json` with dependency changes. Keep coverage reports,
   tarballs and temporary consumers out of commits.
-- Add user-visible notes to `Unreleased` in `changelog.md`, preserving history.
-- Describe verification in the pull request. Checks run in CI and before npm
-  publication; no local Git hooks are installed.
+- Add user-visible notes to `Unreleased` in `changelog.md`.
+- `AGENTS.md` lists the renderer's contracts and the cross-package checks.
 
 ## Releases
 
-1. Prepare a release pull request. Update the version and lockfile with
-   `npm version <version> --no-git-tag-version`.
-2. Turn `Unreleased` into a dated version entry and start a new `Unreleased`
-   section above it. Maintain the changelog by hand.
-3. Run `npm run check`, test the tarball and validate it in PostHTML.
-4. Merge the release pull request after its checks pass. Tag the tested master
-   commit as `v<version>` and publish that checkout with `npm publish`.
-5. Verify the npm version/dist-tag and a fresh registry install before updating
-   the renderer dependency range in core.
+1. Update the version with `npm version <version> --no-git-tag-version`, turn
+   `Unreleased` into a dated entry and start a new `Unreleased` section above it.
+2. Run `npm run check` and `test:packed`. From PostHTML core, run
+   `npm run test:packed -- <core.tgz> --render <renderer.tgz>`.
+3. Open a release pull request, merge it after its checks pass, tag the tested
+   commit `v<version>` and publish that checkout.
+4. Verify the npm version and a fresh install before updating the dependency
+   range in core.
 
 Publishing and pushing release tags require an explicit maintainer request.
