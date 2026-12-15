@@ -1,5 +1,9 @@
 ## Unreleased
 
+## 3.1.3 (2026-12-15)
+
+* Fix malformed attributes containing apostrophes in JSON-like values and single or smart quote mode ([#75](https://github.com/posthtml/posthtml-render/pull/75), thanks @vytenisu).
+
 ## 3.1.2 (2026-12-13)
 
 * Stop after a node with `plaintext: true`, which `posthtml-parser` 0.13.2 sets on `<plaintext>` in HTML mode. Its content is the rest of the source as text, so the renderer no longer appends `</plaintext>` and other closing tags that turn up as visible text. Trees from earlier parsers have no flag and render as before.
