@@ -1,5 +1,9 @@
 ## Unreleased
 
+## 4.0.0 (2026-12-23)
+
+* No changes since 4.0.0-rc.1.
+
 ## 4.0.0-rc.1 (2026-12-21)
 
 * **Breaking:** `posthtml-render/dist` and `posthtml-render/dist/index.js` are no longer published. Import `posthtml-render` instead.
