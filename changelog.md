@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Render the number `0` when it is the whole tree or the `content` of a node.
+
 ## 4.0.0 (2026-12-23)
 
 * No changes since 4.0.0-rc.1.
