@@ -468,6 +468,24 @@ module.exports = function suite(test, renderer) {
     assert.equal(render(fixture, options), expected);
   });
 
+  test('{Options} {singleTag} Custom {RegExp} keeps the other single tags', () => {
+    const options = {singleTags: [/^%.*%$/, 'rect']};
+
+    const fixture = [{tag: 'br'}, {tag: 'rect'}, {tag: '%=title%'}, {tag: 'p'}];
+    const expected = '<br><rect><%=title%><p></p>';
+
+    assert.equal(render(fixture, options), expected);
+  });
+
+  test('{Options} {singleTag} Custom global {RegExp}', () => {
+    const options = {singleTags: [/^%.*%$/g]};
+
+    const fixture = [{tag: '%=a%'}, {tag: '%=b%'}];
+    const expected = '<%=a%><%=b%>';
+
+    assert.equal(render(fixture, options), expected);
+  });
+
   test('{Options} {singleTag} Attrs', () => {
     const options = {singleTags: ['rect']};
 
