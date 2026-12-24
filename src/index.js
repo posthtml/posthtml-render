@@ -262,15 +262,9 @@ function render(tree, options = {}) {
   }
 
   function isSingleTag(tag) {
-    if (singleRegExp.length > 0) {
-      return singleRegExp.some(reg => reg.test(tag));
-    }
-
-    if (!singleTags.includes(tag.toLowerCase())) {
-      return false;
-    }
-
-    return true;
+    // Unlike `test()`, `search()` starts at zero for a global expression too.
+    return singleTags.includes(tag.toLowerCase())
+      || singleRegExp.some(reg => tag.search(reg) !== -1);
   }
 
   function attrs(object) {
