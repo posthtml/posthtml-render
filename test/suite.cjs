@@ -185,6 +185,12 @@ module.exports = function suite(test, renderer) {
     assert.equal(render({content: [555]}), '<div>555</div>');
   });
 
+  test('{Content} {Number} (0)', () => {
+    assert.equal(render({content: 0}), '<div>0</div>');
+    assert.equal(render({tag: false, content: 0}), '0');
+    assert.equal(render(0), '0');
+  });
+
   test('{Content} {Array<Number>}', () => {
     assert.equal(render({content: [555]}), '<div>555</div>');
   });

@@ -137,7 +137,7 @@ function render(tree, options = {}) {
   const singleRegExp = singleTags.filter(tag => tag instanceof RegExp);
 
   if (!Array.isArray(tree)) {
-    if (!tree) {
+    if (!tree && tree !== 0) {
       tree = '';
     }
 
@@ -187,7 +187,7 @@ function render(tree, options = {}) {
       }
 
       if (!Array.isArray(node.content)) {
-        if (!node.content) {
+        if (!node.content && node.content !== 0) {
           node.content = '';
         }
 

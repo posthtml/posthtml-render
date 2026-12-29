@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Keep the built-in single tags and extra names when `singleTags` contains a regular expression, and match every tag independently with a global one.
+* Render the number `0` when it is the whole tree or the `content` of a node.
 
 ## 4.0.0 (2026-12-23)
 
