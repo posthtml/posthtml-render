@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Keep the built-in single tags and extra names when `singleTags` contains a regular expression, and match every tag independently with a global one.
+
 ## 4.0.0 (2026-12-23)
 
 * No changes since 4.0.0-rc.1.
